@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MTA LED ARRIVALS</title>
+
+    <!-- Pixel font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --background: #050505;
+            --white-led: #f5f5f5;
+            --yellow-led: #ffe52b;
+            --divider: #373737;
+            --q-color: #fccc0a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            background: var(--background);
+            overflow: hidden;
+            font-family: 'Silkscreen', monospace;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Full-screen LED display */
+        .display {
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            max-width: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            
+            padding: 5vw 7vw;
+            background-color: var(--background);
+            background-image: radial-gradient(
+                #222 0.7px,
+                transparent 0.7px
+            );
+
+            background-size: 4px 4px;
+            border: none;
+            box-shadow: none;
+            position: relative;
+        }
+
+        /* Full-screen button */
+        #fullscreen-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 10;
+            background: #222;
+            color: var(--yellow-led);
+            border: 1px solid var(--divider);
+            padding: 10px 15px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            letter-spacing: 1px;
+
+            cursor: pointer;
+        }
+
+        #fullscreen-btn:hover {
+            background: #444;
+        }
+
+        /* Train rows */
+        .train-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            align-items: center;
+            gap: 35px;
+            padding: 45px 0;
+        }
+
+        .train-row + .train-row {
+            border-top: 3px dotted var(--divider);
+        }
+
+        /* Subway route badge */
+        .route-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--q-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #111;
+            font-family: Arial, sans-serif;
+            font-weight: 900;
+            font-size: 100px;
+            flex-shrink: 0;
+        }
+
+        /* Readable LED typography */
+        .led-text {
+            font-family: 'Silkscreen', monospace;
+            font-weight: normal;
+            line-height: 1.7;
+        }
+        
+        /* Station information */
+        .destination {
+            color: var(--white-led);
+            font-size: 50px;
+            white-space: nowrap;
+            line-height: 1.2;
+            text-shadow:
+                0 0 2px currentColor,
+                0 0 5px rgba(255, 255, 255, 0.2);
+            text-align: right;
+            margin-bottom: 5px;
+        }
+
+        /* Arrival times */
+        .arrival-times {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            width: 100%;
+            gap: 50px;
+            margin-top: 0;
+        }
+
+        .arrival {
+            color: var(--yellow-led);
+            font-size: 100px;
+            white-space: nowrap;
+            text-shadow:
+                0 0 3px rgba(255, 229, 43, 0.5),
+                0 0 8px rgba(255, 229, 43, 0.15);
+        }
+
+        .no-trains {
+            color: #777;
+            font-size: 30px;
+        }
+
+        /* Footer */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            border-top: 2px dotted var(--divider);
+            padding-top: 20px;
+            margin-top: auto;
+            color: #777;
+            font-size: 12px;
+            font-family: Arial, sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .live {
+            color: #65d879;
+        }
+
+        /* Loading and errors */
+        .loading,
+        .error {
+            font-family: 'Silkscreen', monospace;
+            font-size: 16px;
+            padding: 30px 0;
+            color: var(--white-led);
+        }
+
+        .error {
+            color: #ff5555;
+        }
+
+        /* Tablet */
+        @media (max-width: 800px) {
+            .display {
+                padding: 6vw;
+            }
+
+            .train-row {
+                grid-template-columns: 80px 1fr;
+                gap: 20px;
+                padding: 35px 0;
+            }
+
+            .route-circle {
+                width: 70px;
+                height: 70px;
+                font-size: 42px;
+            }
+
+            .destination {
+                font-size: 20px;
+            }
+
+            .arrival {
+                font-size: 32px;
+            }
+
+            .arrival-times {
+                gap: 25px;
+            }
+
+        }
+
+        /* Mobile */
+
+        @media (max-width: 550px) {
+
+            .display {
+                padding: 20px;
+            }
+
+            .train-row {
+                grid-template-columns: 52px 1fr;
+                gap: 12px;
+                padding: 25px 0;
+            }
+
+            .route-circle {
+                width: 46px;
+                height: 46px;
+                font-size: 27px;
+            }
+
+            .destination {
+                font-size: 13px;
+            }
+
+            .arrival {
+                font-size: 19px;
+            }
+
+            .arrival-times {
+                gap: 15px;
+                margin-top: 10px;
+            }
+
+            .footer {
+                font-size: 9px;
+                letter-spacing: 1px;
+            }
+
+        }
+
+        /* Small phones */
+
+        @media (max-width: 360px) {
+
+            .display {
+                padding: 12px;
+            }
+
+            .destination {
+                font-size: 11px;
+            }
+
+            .arrival {
+                font-size: 15px;
+            }
+
+            .arrival-times {
+                gap: 10px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="display">
+
+        <!-- Full-screen control 
+
+        <button id="fullscreen-btn" onclick="toggleFullscreen()">
+            FULL SCREEN
+        </button>
+        -->
+
+        <!-- Train arrivals -->
+
+        <section id="train-list" aria-live="polite">
+            <div class="loading">
+                LOADING...
+            </div>
+        </section>
+
+        <!-- Status footer -->
+        <footer class="footer">
+            <span class="live" id="status">
+                ● LIVE
+            </span>
+
+            <span id="updated">
+                --:--:--
+            </span>
+        </footer>
+    </main>
+
+
+    <script>
+
+        const REFRESH_INTERVAL = 30000;
+
+
+        // Full-screen mode
+        async function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (error) {
+                console.error("Fullscreen error:", error);
+            }
+        }
+
+
+        // Update full-screen button label
+        document.addEventListener("fullscreenchange", () => {
+            const button = document.getElementById("fullscreen-btn");
+            button.textContent = document.fullscreenElement
+                ? "EXIT FULL SCREEN"
+                : "FULL SCREEN";
+        });
+
+
+        // Create a train row
+        function createTrainRow(stop) {
+            const times = stop.times || [];
+            const row = document.createElement("div");
+            row.className = "train-row";
+
+            // Subway badge
+            const badge = document.createElement("div");
+            badge.className = "route-circle";
+            badge.textContent = stop.line;
+
+            // Station information
+            const info = document.createElement("div");
+            const destination = document.createElement("div");
+            destination.className = "destination led-text";
+            destination.textContent = stop.direction;
+
+            // Arrival times
+            const arrivalTimes = document.createElement("div");
+            arrivalTimes.className = "arrival-times";
+            if (times.length > 0) {
+                times.forEach(time => {
+                    const arrival = document.createElement("span");
+                    arrival.className = "arrival led-text";
+                    arrival.textContent =
+                        String(time).padStart(1, "0");
+                    arrivalTimes.appendChild(arrival);
+                });
+            } else {
+                const empty = document.createElement("span");
+                empty.className = "no-trains";
+                empty.textContent = "--";
+                arrivalTimes.appendChild(empty);
+            }
+
+            info.appendChild(destination);
+            info.appendChild(arrivalTimes);
+
+            row.appendChild(badge);
+            row.appendChild(info);
+
+            return row;
+        }
+
+
+        // Fetch train data
+        async function updateTrains() {
+            const list = document.getElementById("train-list");
+            const status = document.getElementById("status");
+            const updated = document.getElementById("updated");
+
+            try {
+                const response = await fetch("/api/trains");
+                if (!response.ok) {
+                    throw new Error("API request failed");
+                }
+
+                const data = await response.json();
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                list.replaceChildren();
+                if (!data.stops || data.stops.length === 0) {
+                    const error = document.createElement("div");
+                    error.className = "error";
+                    error.textContent = "NO UPCOMING TRAINS";
+                    list.appendChild(error);
+                } else {
+                    data.stops.forEach(stop => {
+                        list.appendChild(
+                            createTrainRow(stop)
+                        );
+                    });
+                }
+
+                status.textContent = "● LIVE";
+                updated.textContent =
+                    data.updated || "";
+
+            } catch (error) {
+                console.error("Train update failed:", error);
+                status.textContent = "● OFFLINE";
+                list.replaceChildren();
+                const message = document.createElement("div");
+                message.className = "error";
+                message.textContent = "CONNECTION ERROR";
+                list.appendChild(message);
+            }
+        }
+
+
+        // Initial load
+        updateTrains();
+
+        // Refresh every 30 seconds
+        setInterval(
+            updateTrains,
+            REFRESH_INTERVAL
+        );
+    </script>
+</body>
+</html>
